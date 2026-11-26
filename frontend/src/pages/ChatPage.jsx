@@ -32,16 +32,22 @@ export default function ChatPage() {
   // Advanced RAG Controls
   const [useHybrid, setUseHybrid] = useState(true);
   const [useRerank, setUseRerank] = useState(true);
+  const [workspaceDocs, setWorkspaceDocs] = useState([]);
+  const [filterDocId, setFilterDocId] = useState('');
 
   const messagesEndRef = useRef(null);
 
   const fetchConversations = async () => {
     if (!activeWorkspace) return;
     try {
-      const res = await api.get(`/chat/conversations?workspace_id=${activeWorkspace.id}`);
-      setConversations(res.data.conversations || []);
+      const [convsRes, docsRes] = await Promise.all([
+        api.get(`/chat/conversations?workspace_id=${activeWorkspace.id}`),
+        api.get(`/documents?workspace_id=${activeWorkspace.id}&limit=50`),
+      ]);
+      setConversations(convsRes.data.conversations || []);
+      setWorkspaceDocs(docsRes.data.documents || []);
     } catch (err) {
-      console.error('Failed to load conversations:', err);
+      console.error('Failed to load conversations or documents:', err);
     }
   };
 
@@ -115,6 +121,7 @@ export default function ChatPage() {
         query: queryText,
         use_hybrid_search: useHybrid,
         use_reranking: useRerank,
+        document_ids: filterDocId ? [filterDocId] : null,
       });
 
       const assistantMsg = {
@@ -234,11 +241,30 @@ export default function ChatPage() {
         </div>
 
         {/* Retrieval Settings Footer */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50/60 space-y-2 text-xs">
+        <div className="p-4 border-t border-slate-200 bg-slate-50/60 space-y-2.5 text-xs">
           <div className="flex items-center gap-1.5 font-bold text-slate-700 mb-1">
             <SlidersHorizontal className="w-3.5 h-3.5 text-brand-600" />
             <span>RAG Search Configuration</span>
           </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              Document Scope Filter
+            </label>
+            <select
+              value={filterDocId}
+              onChange={(e) => setFilterDocId(e.target.value)}
+              className="w-full bg-white border border-slate-200 rounded-lg p-1.5 text-xs text-slate-700 font-medium focus:ring-1 focus:ring-brand-500"
+            >
+              <option value="">All Documents in Workspace</option>
+              {workspaceDocs.map((doc) => (
+                <option key={doc.id} value={doc.id}>
+                  {doc.filename}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <label className="flex items-center justify-between cursor-pointer text-slate-600">
             <span>Hybrid Search (RRF)</span>
             <input

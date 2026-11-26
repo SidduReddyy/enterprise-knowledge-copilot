@@ -30,12 +30,15 @@ class HybridRetriever:
         query: str,
         top_k: int = settings.SIMILARITY_TOP_K,
         use_hybrid: bool = True,
+        document_ids: List[str] = None,
+        file_types: List[str] = None,
     ) -> List[Dict[str, Any]]:
         """
         Executes hybrid retrieval:
         1. Query embedding -> Dense Vector Search
         2. Query text -> Keyword Full-Text Search
         3. Reciprocal Rank Fusion (RRF) + weighted score combination
+        Supports document_ids and file_types filtering.
         """
         # Dense vector search
         query_embedding = embedding_service.get_query_embedding(query)
@@ -44,6 +47,8 @@ class HybridRetriever:
             workspace_id=workspace_id,
             query_embedding=query_embedding,
             top_k=top_k * 2,
+            document_ids=document_ids,
+            file_types=file_types,
         )
 
         if not use_hybrid:
@@ -55,6 +60,8 @@ class HybridRetriever:
             workspace_id=workspace_id,
             query_text=query,
             top_k=top_k * 2,
+            document_ids=document_ids,
+            file_types=file_types,
         )
 
         # Merge using Reciprocal Rank Fusion (RRF)

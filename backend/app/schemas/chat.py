@@ -18,6 +18,8 @@ class ChatRequest(BaseModel):
     query: str
     use_hybrid_search: bool = True
     use_reranking: bool = True
+    document_ids: Optional[List[str]] = None
+    file_types: Optional[List[str]] = None
 
 
 class ChatResponse(BaseModel):

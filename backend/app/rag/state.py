@@ -13,6 +13,8 @@ class RagState(TypedDict):
     history: List[Dict[str, str]]
     use_hybrid: bool
     use_rerank: bool
+    document_ids: Optional[List[str]]
+    file_types: Optional[List[str]]
     db: Any
 
     # Retry Loop & Guidance

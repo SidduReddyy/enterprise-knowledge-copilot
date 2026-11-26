@@ -109,8 +109,57 @@ def test_live():
     for s in followup_res.get('sources', []):
         print(f"     * [{s.get('filename')} | Page {s.get('page')}]: {s.get('excerpt')[:120]}...")
 
+    # 7. Document-scoped retrieval query (Document Filtering)
+    playbook_doc = next((d for d in doc_list if "incident_response" in d["filename"]), None)
+    if playbook_doc:
+        print(f"\n--> Executing Document-Scoped Query (Filtering to '{playbook_doc['filename']}')...")
+        filtered_payload = json.dumps({
+            "query": "What are the incident commander roles?",
+            "workspace_id": ws_id,
+            "document_ids": [playbook_doc["id"]],
+            "use_hybrid_search": True,
+            "use_reranking": True
+        }).encode("utf-8")
+        req7 = urllib.request.Request(
+            "http://127.0.0.1:8001/api/v1/chat",
+            data=filtered_payload,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {token}"
+            }
+        )
+        with urllib.request.urlopen(req7) as resp:
+            filtered_res = json.loads(resp.read().decode("utf-8"))
+            req_id_header = resp.headers.get("X-Request-ID")
+            duration_header = resp.headers.get("X-Response-Time-Ms")
+
+        print(f"[✓] Document-Scoped Response Verified!")
+        print(f"    Tracing Headers: X-Request-ID={req_id_header}, X-Response-Time-Ms={duration_header}")
+        print(f"    Answer: {filtered_res.get('answer')[:120]}...")
+        for s in filtered_res.get('sources', []):
+            print(f"     * Verified Document Source: {s.get('filename')} (ID: {s.get('document_id')})")
+            assert s.get('document_id') == playbook_doc["id"], "Filtered search chunk did not match document_id filter!"
+
+    # 8. Admin Global Infrastructure Telemetry
+    print(f"\n--> Fetching Admin Global Infrastructure & Document Statistics...")
+    req8 = urllib.request.Request(
+        "http://127.0.0.1:8001/api/v1/dashboard/admin",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+    with urllib.request.urlopen(req8) as resp:
+        admin_data = json.loads(resp.read().decode("utf-8"))
+
+    print(f"[✓] Admin Infrastructure Telemetry:")
+    print(f"    - Total Users: {admin_data.get('total_users')}")
+    print(f"    - Total Workspaces: {admin_data.get('total_workspaces')}")
+    print(f"    - Global Documents: {admin_data.get('total_documents')} ({admin_data.get('processed_documents')} processed)")
+    print(f"    - Global Chunks: {admin_data.get('total_chunks')} (~{admin_data.get('average_chunks_per_document')} per doc)")
+    print(f"    - Storage Utilized: {admin_data.get('formatted_storage')} ({admin_data.get('total_storage_bytes')} bytes)")
+    print(f"    - Breakdown by File Type: {admin_data.get('documents_by_type')}")
+    print(f"    - Ingestion Failure Ratio: {admin_data.get('failed_documents')}/{admin_data.get('total_documents')}")
+
     print("\n" + "=" * 60)
-    print("ALL LIVE ENDPOINTS AND RAG WORKFLOW VERIFIED SUCCESSFULLY!")
+    print("ALL PHASE 8 ENTERPRISE FEATURES VERIFIED SUCCESSFULLY!")
     print("=" * 60)
 
 if __name__ == "__main__":

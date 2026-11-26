@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.init_db import init_db
+from app.core.logging_middleware import StructuredLoggingMiddleware
 from app.api.v1.api import api_router
 
 # Configure logging
@@ -54,6 +55,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Structured JSON Logging & Observability Middleware
+app.add_middleware(StructuredLoggingMiddleware)
 
 # Register API routers
 app.include_router(api_router, prefix=settings.API_V1_STR)

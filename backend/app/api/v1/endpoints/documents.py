@@ -9,13 +9,14 @@ from app.models.user import User
 from app.models.document import Document, DocumentChunk
 from app.schemas.document import DocumentResponse, DocumentListResponse, DocumentChunkResponse
 from app.api.deps import get_current_user, verify_workspace_access
+from app.core.rate_limiter import rate_limit
 from app.ingestion.validator import validate_file_metadata, FileValidationError
 from app.ingestion.pipeline import process_document_pipeline
 
 router = APIRouter()
 
 
-@router.post("/upload", response_model=DocumentResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/upload", response_model=DocumentResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(rate_limit(limit=25))])
 async def upload_document(
     background_tasks: BackgroundTasks,
     workspace_id: str = Form(...),
@@ -43,8 +44,13 @@ async def upload_document(
             allow_duplicate=allow_duplicate,
         )
     except FileValidationError as e:
+        status_code = (
+            status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+            if "exceeds maximum allowed size" in str(e)
+            else status.HTTP_400_BAD_REQUEST
+        )
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status_code,
             detail=str(e),
         )
 

@@ -13,12 +13,13 @@ from app.schemas.chat import (
     MessageResponse,
 )
 from app.api.deps import get_current_user, verify_workspace_access
+from app.core.rate_limiter import rate_limit
 from app.rag.service import rag_service
 
 router = APIRouter()
 
 
-@router.post("", response_model=ChatResponse, summary="Send chat inquiry and receive grounded answer")
+@router.post("", response_model=ChatResponse, summary="Send chat inquiry and receive grounded answer", dependencies=[Depends(rate_limit(limit=40))])
 def send_chat_message(
     chat_in: ChatRequest,
     db: Session = Depends(get_db),
@@ -83,6 +84,8 @@ def send_chat_message(
         history=history,
         use_hybrid=chat_in.use_hybrid_search,
         use_rerank=chat_in.use_reranking,
+        document_ids=chat_in.document_ids,
+        file_types=chat_in.file_types,
     )
 
     # Persist User message

@@ -88,6 +88,8 @@ def retrieve_node(state: RagState) -> Dict[str, Any]:
     search_query = state.get("rewritten_query") or state.get("query")
     use_hybrid = state.get("use_hybrid", True)
     use_rerank = state.get("use_rerank", True)
+    document_ids = state.get("document_ids")
+    file_types = state.get("file_types")
 
     candidates = hybrid_retriever.retrieve(
         db=db,
@@ -95,6 +97,8 @@ def retrieve_node(state: RagState) -> Dict[str, Any]:
         query=search_query,
         top_k=settings.SIMILARITY_TOP_K,
         use_hybrid=use_hybrid,
+        document_ids=document_ids,
+        file_types=file_types,
     )
 
     if use_rerank and candidates:
@@ -222,7 +226,8 @@ def validate_citations_node(state: RagState) -> Dict[str, Any]:
     """
     LangGraph Node: Citation Validation
     Cross-checks bracketed inline citation tags like [1], [2] in generation text against
-    the actual retrieved chunks list. Prunes any ungrounded or out-of-bounds citations.
+    the actual retrieved chunks list. Prunes any ungrounded or out-of-bounds citations,
+    and strips phantom citations from the text.
     """
     generation = state.get("generation", "")
     citations = state.get("citations", [])
@@ -232,9 +237,17 @@ def validate_citations_node(state: RagState) -> Dict[str, Any]:
     valid_citations = []
     available_indices = set(range(1, len(citations) + 1))
 
+    cleaned_generation = generation
     for idx in referenced_indices:
-        if idx in available_indices and citations[idx - 1] not in valid_citations:
-            valid_citations.append(citations[idx - 1])
+        if idx in available_indices:
+            if citations[idx - 1] not in valid_citations:
+                valid_citations.append(citations[idx - 1])
+        else:
+            # Strip phantom out-of-bounds citation tag from text
+            cleaned_generation = re.sub(rf"\[{idx}\]", "", cleaned_generation)
+
+    # Clean up double spaces left by stripped phantom tags
+    cleaned_generation = re.sub(r" +", " ", cleaned_generation).strip()
 
     # If no inline citations were explicitly cited, return all candidate citations
     if not valid_citations and citations:
@@ -243,7 +256,7 @@ def validate_citations_node(state: RagState) -> Dict[str, Any]:
     logger.info(
         f"Citation validator: verified {len(valid_citations)} citations out of {len(citations)} candidates."
     )
-    return {"validated_citations": valid_citations}
+    return {"generation": cleaned_generation, "validated_citations": valid_citations}
 
 
 def fallback_no_answer_node(state: RagState) -> Dict[str, Any]:

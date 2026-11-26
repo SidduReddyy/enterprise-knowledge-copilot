@@ -30,17 +30,33 @@ class VectorStore:
         workspace_id: str,
         query_embedding: List[float],
         top_k: int = settings.SIMILARITY_TOP_K,
+        document_ids: List[str] = None,
+        file_types: List[str] = None,
     ) -> List[Dict[str, Any]]:
         """
         Executes vector cosine similarity search for chunks strictly within the workspace.
+        Supports document_ids and file_types filtering.
         """
         results = []
         is_postgres = db.bind.dialect.name == "postgresql"
 
         if is_postgres:
             try:
-                # Cosine distance in pgvector: <=> operator. Cosine similarity = 1 - distance
-                sql = text("""
+                where_clauses = ["c.workspace_id = :ws_id"]
+                params = {
+                    "query_emb": str(query_embedding),
+                    "ws_id": workspace_id,
+                    "limit": top_k,
+                }
+                if document_ids:
+                    where_clauses.append("c.document_id = ANY(:doc_ids)")
+                    params["doc_ids"] = document_ids
+                if file_types:
+                    where_clauses.append("d.file_type = ANY(:file_types)")
+                    params["file_types"] = [ft.lower().lstrip(".") for ft in file_types]
+
+                where_sql = " AND ".join(where_clauses)
+                sql = text(f"""
                     SELECT 
                         c.id,
                         c.document_id,
@@ -52,18 +68,11 @@ class VectorStore:
                         1 - (c.embedding <=> cast(:query_emb as vector)) AS similarity
                     FROM document_chunks c
                     JOIN documents d ON c.document_id = d.id
-                    WHERE c.workspace_id = :ws_id
+                    WHERE {where_sql}
                     ORDER BY c.embedding <=> cast(:query_emb as vector) ASC
                     LIMIT :limit;
                 """)
-                rows = db.execute(
-                    sql,
-                    {
-                        "query_emb": str(query_embedding),
-                        "ws_id": workspace_id,
-                        "limit": top_k,
-                    },
-                ).fetchall()
+                rows = db.execute(sql, params).fetchall()
 
                 for row in rows:
                     meta = row.metadata_json or {}
@@ -81,15 +90,21 @@ class VectorStore:
                 logger.warning(f"pgvector query failed, falling back to Python-side search: {e}")
 
         # Fallback for SQLite/test environments: calculate similarity in memory
-        chunks = (
-            db.query(DocumentChunk, Document.filename)
+        query = (
+            db.query(DocumentChunk, Document.filename, Document.file_type)
             .join(Document, DocumentChunk.document_id == Document.id)
             .filter(DocumentChunk.workspace_id == workspace_id)
-            .all()
         )
+        if document_ids:
+            query = query.filter(DocumentChunk.document_id.in_(document_ids))
+        if file_types:
+            clean_types = [ft.lower().lstrip(".") for ft in file_types]
+            query = query.filter(Document.file_type.in_(clean_types))
+
+        chunks = query.all()
 
         scored = []
-        for chunk, filename in chunks:
+        for chunk, filename, _ in chunks:
             emb = chunk.embedding
             # If embedding is stored as json/list or string
             if isinstance(emb, str):

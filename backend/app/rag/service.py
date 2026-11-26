@@ -23,6 +23,8 @@ class RagService:
         history: Optional[List[Dict[str, str]]] = None,
         use_hybrid: bool = True,
         use_rerank: bool = True,
+        document_ids: Optional[List[str]] = None,
+        file_types: Optional[List[str]] = None,
         max_retries: int = 2,
     ) -> Dict[str, Any]:
         start_time = time.time()
@@ -34,6 +36,8 @@ class RagService:
             "history": history or [],
             "use_hybrid": use_hybrid,
             "use_rerank": use_rerank,
+            "document_ids": document_ids,
+            "file_types": file_types,
             "db": db,
             "retry_count": 0,
             "max_retries": max_retries,

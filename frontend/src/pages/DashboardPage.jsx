@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useWorkspace } from '../context/WorkspaceContext';
+import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { 
   Files, 
@@ -17,13 +18,19 @@ import {
   Search,
   Sparkles,
   ExternalLink,
-  ChevronRight
+  ChevronRight,
+  HardDrive,
+  Users,
+  BarChart3,
+  Sliders
 } from 'lucide-react';
 
 export default function DashboardPage() {
   const { activeWorkspace } = useWorkspace();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
+  const [adminStats, setAdminStats] = useState(null);
   const [recentDocs, setRecentDocs] = useState([]);
   const [recentConvs, setRecentConvs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,20 +38,29 @@ export default function DashboardPage() {
   useEffect(() => {
     if (activeWorkspace) {
       setLoading(true);
-      Promise.all([
+      const requests = [
         api.get(`/dashboard/stats?workspace_id=${activeWorkspace.id}`),
         api.get(`/documents?workspace_id=${activeWorkspace.id}&limit=5`),
         api.get(`/chat/conversations?workspace_id=${activeWorkspace.id}&limit=5`),
-      ])
-        .then(([statsRes, docsRes, convsRes]) => {
+      ];
+
+      if (user?.role === 'admin') {
+        requests.push(api.get('/dashboard/admin'));
+      }
+
+      Promise.all(requests)
+        .then(([statsRes, docsRes, convsRes, adminRes]) => {
           setStats(statsRes.data);
           setRecentDocs(docsRes.data.documents || []);
           setRecentConvs(convsRes.data.conversations || []);
+          if (adminRes) {
+            setAdminStats(adminRes.data);
+          }
         })
         .catch((err) => console.error('Dashboard telemetry error:', err))
         .finally(() => setLoading(false));
     }
-  }, [activeWorkspace]);
+  }, [activeWorkspace, user]);
 
   if (!activeWorkspace) {
     return (
@@ -303,6 +319,79 @@ export default function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Admin Processing Statistics Section */}
+      {user?.role === 'admin' && adminStats && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-amber-50 text-amber-700 rounded-xl">
+                <BarChart3 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-slate-900">Admin Document Processing Statistics</h3>
+                <p className="text-xs text-slate-500">Cross-tenant infrastructure telemetry and storage distribution.</p>
+              </div>
+            </div>
+            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 self-start sm:self-auto">
+              Admin Access Only
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs">
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span className="text-slate-400 font-medium">Enterprise Users</span>
+              <p className="text-xl font-bold text-slate-900 mt-1">{adminStats.total_users}</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">{adminStats.active_users} active accounts</p>
+            </div>
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span className="text-slate-400 font-medium">Total Workspaces</span>
+              <p className="text-xl font-bold text-slate-900 mt-1">{adminStats.total_workspaces}</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">Isolated partitions</p>
+            </div>
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span className="text-slate-400 font-medium">Total Documents</span>
+              <p className="text-xl font-bold text-slate-900 mt-1">{adminStats.total_documents}</p>
+              <p className="text-[10px] text-emerald-600 font-medium mt-0.5">{adminStats.processed_documents} processed</p>
+            </div>
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span className="text-slate-400 font-medium">Storage Utilized</span>
+              <p className="text-xl font-bold text-slate-900 mt-1">{adminStats.formatted_storage}</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">{adminStats.total_storage_bytes} bytes</p>
+            </div>
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span className="text-slate-400 font-medium">Total Vector Chunks</span>
+              <p className="text-xl font-bold text-slate-900 mt-1">{adminStats.total_chunks}</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">~{adminStats.average_chunks_per_document} per doc</p>
+            </div>
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span className="text-slate-400 font-medium">Failure Ratio</span>
+              <p className="text-xl font-bold text-emerald-600 mt-1">
+                {adminStats.failed_documents > 0
+                  ? `${((adminStats.failed_documents / adminStats.total_documents) * 100).toFixed(1)}%`
+                  : '0.0%'}
+              </p>
+              <p className="text-[10px] text-slate-500 mt-0.5">Zero fault baseline</p>
+            </div>
+          </div>
+
+          {/* Breakdown by file format */}
+          {adminStats.documents_by_type && Object.keys(adminStats.documents_by_type).length > 0 && (
+            <div className="pt-2 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-slate-500 font-semibold text-[11px] uppercase tracking-wider">Repository Formats:</span>
+              {Object.entries(adminStats.documents_by_type).map(([ext, count]) => (
+                <span
+                  key={ext}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-medium text-xs flex items-center gap-1.5"
+                >
+                  <span className="font-bold uppercase text-[10px] text-brand-600">{ext}</span>
+                  <span className="font-semibold text-slate-900">{count} files</span>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

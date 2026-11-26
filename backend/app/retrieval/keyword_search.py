@@ -20,6 +20,8 @@ class KeywordSearcher:
         workspace_id: str,
         query_text: str,
         top_k: int = settings.SIMILARITY_TOP_K,
+        document_ids: List[str] = None,
+        file_types: List[str] = None,
     ) -> List[Dict[str, Any]]:
         results = []
         is_postgres = db.bind.dialect.name == "postgresql"
@@ -31,9 +33,26 @@ class KeywordSearcher:
 
         if is_postgres:
             try:
+                where_clauses = [
+                    "c.workspace_id = :ws_id",
+                    "to_tsvector('english', c.content) @@ plainto_tsquery('english', :query)"
+                ]
+                params = {
+                    "query": query_text,
+                    "ws_id": workspace_id,
+                    "limit": top_k,
+                }
+                if document_ids:
+                    where_clauses.append("c.document_id = ANY(:doc_ids)")
+                    params["doc_ids"] = document_ids
+                if file_types:
+                    where_clauses.append("d.file_type = ANY(:file_types)")
+                    params["file_types"] = [ft.lower().lstrip(".") for ft in file_types]
+
+                where_sql = " AND ".join(where_clauses)
+
                 # Rank chunks using ts_rank_cd
-                ts_query_str = " | ".join(words)
-                sql = text("""
+                sql = text(f"""
                     SELECT 
                         c.id,
                         c.document_id,
@@ -45,19 +64,11 @@ class KeywordSearcher:
                         ts_rank_cd(to_tsvector('english', c.content), plainto_tsquery('english', :query)) as rank
                     FROM document_chunks c
                     JOIN documents d ON c.document_id = d.id
-                    WHERE c.workspace_id = :ws_id
-                      AND to_tsvector('english', c.content) @@ plainto_tsquery('english', :query)
+                    WHERE {where_sql}
                     ORDER BY rank DESC
                     LIMIT :limit;
                 """)
-                rows = db.execute(
-                    sql,
-                    {
-                        "query": query_text,
-                        "ws_id": workspace_id,
-                        "limit": top_k,
-                    },
-                ).fetchall()
+                rows = db.execute(sql, params).fetchall()
 
                 for row in rows:
                     meta = row.metadata_json or {}
@@ -78,17 +89,23 @@ class KeywordSearcher:
                 logger.warning(f"Postgres tsvector search failed, falling back to lexical search: {e}")
 
         # Fallback lexical term-frequency matching
-        chunks = (
-            db.query(DocumentChunk, Document.filename)
+        query = (
+            db.query(DocumentChunk, Document.filename, Document.file_type)
             .join(Document, DocumentChunk.document_id == Document.id)
             .filter(DocumentChunk.workspace_id == workspace_id)
-            .all()
         )
+        if document_ids:
+            query = query.filter(DocumentChunk.document_id.in_(document_ids))
+        if file_types:
+            clean_types = [ft.lower().lstrip(".") for ft in file_types]
+            query = query.filter(Document.file_type.in_(clean_types))
+
+        chunks = query.all()
 
         query_tokens = [w.lower() for w in words]
         scored = []
 
-        for chunk, filename in chunks:
+        for chunk, filename, _ in chunks:
             content_lower = chunk.content.lower()
             token_matches = sum(1 for t in query_tokens if t in content_lower)
             if token_matches > 0:
