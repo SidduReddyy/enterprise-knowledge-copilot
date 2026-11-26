@@ -12,14 +12,21 @@ import ChatPage from './pages/ChatPage';
 
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
+import { Sparkles } from 'lucide-react';
 
 function ProtectedLayout() {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white text-sm">
-        Authenticating enterprise session...
+      <div className="min-h-screen bg-cyber-950 flex flex-col items-center justify-center text-slate-200 text-sm gap-4">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-violet-600 flex items-center justify-center shadow-neon-cyan animate-pulse">
+          <Sparkles className="w-6 h-6 text-white" />
+        </div>
+        <div className="flex items-center gap-2 text-xs font-mono tracking-wider text-cyan-400 uppercase">
+          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+          Authenticating Enterprise Session...
+        </div>
       </div>
     );
   }
@@ -30,9 +37,13 @@ function ProtectedLayout() {
 
   return (
     <WorkspaceProvider>
-      <div className="flex min-h-screen bg-slate-50">
+      <div className="flex min-h-screen bg-[#050814] text-slate-100 relative selection:bg-cyan-500/20 selection:text-cyan-200">
+        {/* Subtle Ambient Light Gradients */}
+        <div className="ambient-glow-1" />
+        <div className="ambient-glow-2" />
+
         <Sidebar />
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 relative z-10">
           <Navbar />
           <main className="flex-1 overflow-y-auto">
             <Routes>

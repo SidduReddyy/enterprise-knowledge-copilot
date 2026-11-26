@@ -1,38 +1,39 @@
 import React, { useState } from 'react';
-import { FileText, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { FileText, ChevronDown, ChevronUp, Sparkles, BookOpen } from 'lucide-react';
 
 export default function CitationCard({ citation, index }) {
   const [expanded, setExpanded] = useState(false);
   const scorePercent = Math.min(100, Math.round((citation.score || 0) * 100));
 
+  let matchBadgeColor = 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30';
+  if (scorePercent >= 75) {
+    matchBadgeColor = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 shadow-[0_0_10px_rgba(16,185,129,0.2)]';
+  } else if (scorePercent < 45) {
+    matchBadgeColor = 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+  }
+
   return (
-    <div className="bg-white border border-slate-200 rounded-lg p-3 text-xs shadow-sm hover:border-brand-400 transition-colors">
+    <div className="bg-cyber-900/70 border border-white/[0.08] hover:border-cyan-500/40 rounded-xl p-3 text-xs shadow-glass backdrop-blur-md transition-all duration-200 group">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 truncate">
-          <span className="w-5 h-5 rounded bg-brand-100 text-brand-700 font-bold flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-2.5 truncate min-w-0">
+          <span className="w-5 h-5 rounded-lg bg-gradient-to-tr from-cyan-500 to-violet-600 text-white font-mono font-bold text-[10px] flex items-center justify-center shrink-0 shadow-sm">
             {index}
           </span>
-          <FileText className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-          <span className="font-semibold text-slate-800 truncate" title={citation.filename}>
+          <FileText className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+          <span className="font-semibold text-slate-200 truncate group-hover:text-cyan-200 transition-colors" title={citation.filename}>
             {citation.filename}
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">
+          <span className="bg-white/[0.04] text-slate-300 border border-white/[0.07] px-2 py-0.5 rounded-lg font-mono text-[10px]">
             Page {citation.page || 1}
           </span>
-          <span
-            className={`px-2 py-0.5 rounded font-medium ${
-              scorePercent > 60
-                ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-amber-100 text-amber-700'
-            }`}
-          >
+          <span className={`px-2 py-0.5 rounded-lg font-mono text-[10px] font-bold border ${matchBadgeColor}`}>
             {scorePercent}% Match
           </span>
           <button
             onClick={() => setExpanded(!expanded)}
-            className="text-slate-400 hover:text-slate-700 p-0.5"
+            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/[0.06] transition-colors"
           >
             {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
@@ -40,10 +41,15 @@ export default function CitationCard({ citation, index }) {
       </div>
 
       {expanded && (
-        <div className="mt-2.5 pt-2 border-t border-slate-100">
-          <p className="text-slate-600 leading-relaxed font-mono text-[11px] bg-slate-50 p-2 rounded border border-slate-200">
-            "{citation.excerpt}"
-          </p>
+        <div className="mt-3 pt-2.5 border-t border-white/[0.06] animate-in fade-in duration-150">
+          <div className="bg-cyber-950/90 p-3 rounded-lg border border-white/[0.06] relative">
+            <span className="absolute top-2 right-2 text-[9px] font-mono text-slate-500 uppercase tracking-wider">
+              Exact Excerpt
+            </span>
+            <p className="text-slate-300 leading-relaxed font-mono text-[11px] whitespace-pre-wrap selection:bg-cyan-500/30">
+              "{citation.excerpt}"
+            </p>
+          </div>
         </div>
       )}
     </div>

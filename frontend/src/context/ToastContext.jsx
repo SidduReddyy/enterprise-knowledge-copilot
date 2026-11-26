@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Info, AlertTriangle, X, Sparkles } from 'lucide-react';
 
 const ToastContext = createContext(null);
 
@@ -25,37 +25,52 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={{ addToast, removeToast }}>
       {children}
-      {/* Toast container floating on top right */}
-      <div className="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+      {/* Toast container floating on top right with futuristic glass style */}
+      <div className="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
         {toasts.map((toast) => {
-          let bg = 'bg-white border-slate-200 text-slate-800';
+          let borderGlow = 'border-cyan-500/30 bg-cyber-900/90 text-slate-200 shadow-neon-cyan';
           let Icon = Info;
-          let iconColor = 'text-blue-500';
+          let iconColor = 'text-cyan-400';
+          let badgeText = 'SYSTEM INFO';
+          let badgeBg = 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/30';
 
           if (toast.type === 'success') {
-            bg = 'bg-emerald-50 border-emerald-200 text-emerald-900';
+            borderGlow = 'border-emerald-500/30 bg-cyber-900/90 text-slate-100 shadow-neon-emerald';
             Icon = CheckCircle2;
-            iconColor = 'text-emerald-600';
+            iconColor = 'text-emerald-400';
+            badgeText = 'SUCCESS';
+            badgeBg = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
           } else if (toast.type === 'error') {
-            bg = 'bg-red-50 border-red-200 text-red-900';
+            borderGlow = 'border-rose-500/30 bg-cyber-900/90 text-slate-100 shadow-[0_0_20px_rgba(244,63,94,0.25)]';
             Icon = AlertCircle;
-            iconColor = 'text-red-600';
+            iconColor = 'text-rose-400';
+            badgeText = 'ALERT';
+            badgeBg = 'bg-rose-500/10 text-rose-400 border border-rose-500/30';
           } else if (toast.type === 'warning') {
-            bg = 'bg-amber-50 border-amber-200 text-amber-900';
+            borderGlow = 'border-amber-500/30 bg-cyber-900/90 text-slate-100 shadow-[0_0_20px_rgba(245,158,11,0.25)]';
             Icon = AlertTriangle;
-            iconColor = 'text-amber-600';
+            iconColor = 'text-amber-400';
+            badgeText = 'WARNING';
+            badgeBg = 'bg-amber-500/10 text-amber-400 border border-amber-500/30';
           }
 
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-lg transition-all transform animate-in slide-in-from-top-2 duration-200 ${bg}`}
+              className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl border backdrop-blur-xl shadow-glass transition-all transform animate-in slide-in-from-top-3 duration-250 ${borderGlow}`}
             >
-              <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${iconColor}`} />
-              <div className="flex-1 text-xs font-medium leading-relaxed">{toast.message}</div>
+              <div className="p-1 rounded-lg bg-white/5 border border-white/10 shrink-0 mt-0.5">
+                <Icon className={`w-4 h-4 ${iconColor}`} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className={`inline-block text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded-full mb-1 ${badgeBg}`}>
+                  {badgeText}
+                </span>
+                <div className="text-xs font-medium leading-relaxed text-slate-200">{toast.message}</div>
+              </div>
               <button
                 onClick={() => removeToast(toast.id)}
-                className="text-slate-400 hover:text-slate-700 p-0.5 rounded transition-colors"
+                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
