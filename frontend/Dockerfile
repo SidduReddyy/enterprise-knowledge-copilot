@@ -3,7 +3,10 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package.json ./
+ARG VITE_API_URL=http://localhost:8001/api/v1
+ENV VITE_API_URL=$VITE_API_URL
+
+COPY package*.json ./
 RUN npm install
 
 COPY . .
