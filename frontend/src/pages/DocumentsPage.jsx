@@ -295,7 +295,7 @@ export default function DocumentsPage() {
         {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
-            <thead className="bg-white/[0.02] text-slate-400 uppercase font-bold text-[10px] tracking-wider border-b border-white/[0.06]">
+            <thead className="bg-white/[0.02] text-slate-400 uppercase font-bold text-[10px] tracking-wider border-b border-white/[0.06] whitespace-nowrap">
               <tr>
                 <th className="py-3.5 px-5">Document</th>
                 <th className="py-3.5 px-4">Format</th>
@@ -325,7 +325,7 @@ export default function DocumentsPage() {
                 </tr>
               ) : (
                 filteredDocs.map((doc) => (
-                  <tr key={doc.id} className="hover:bg-white/[0.02] transition-colors group">
+                  <tr key={doc.id} className="hover:bg-white/[0.02] transition-colors group whitespace-nowrap">
                     <td className="py-3.5 px-5 font-semibold text-white">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] text-cyan-400 flex items-center justify-center shrink-0">
@@ -348,13 +348,13 @@ export default function DocumentsPage() {
                       {(doc.file_size / 1024).toFixed(1)} KB
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 px-2 py-0.5 rounded-lg text-[10px]">
+                      <span className="font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 px-2 py-0.5 rounded-lg text-[10px] whitespace-nowrap">
                         {doc.chunk_count} chunks
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold text-[10px] border ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold text-[10px] border whitespace-nowrap ${
                           doc.status === 'COMPLETED'
                             ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                             : doc.status === 'PROCESSING'
@@ -378,7 +378,7 @@ export default function DocumentsPage() {
                         year: 'numeric',
                       })}
                     </td>
-                    <td className="py-3.5 px-5 text-right space-x-1">
+                    <td className="py-3.5 px-5 text-right space-x-1 whitespace-nowrap">
                       <button
                         onClick={() => setSelectedDoc(doc)}
                         className="p-1.5 text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 rounded-lg transition-colors border border-transparent hover:border-cyan-500/25"

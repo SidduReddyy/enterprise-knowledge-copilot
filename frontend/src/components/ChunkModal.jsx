@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Layers, Hash, BookOpen, Clock, FileCode } from 'lucide-react';
 import api from '../services/api';
 
@@ -18,8 +19,8 @@ export default function ChunkModal({ document, onClose }) {
 
   if (!document) return null;
 
-  return (
-    <div className="fixed inset-0 bg-cyber-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 bg-cyber-950/85 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
       <div className="bg-cyber-900/95 rounded-2xl shadow-glass-lg w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden border border-white/[0.1] backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
@@ -84,8 +85,8 @@ export default function ChunkModal({ document, onClose }) {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between text-xs">
-          <span className="text-[11px] text-slate-400 font-mono">
+        <div className="px-6 py-3 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between text-xs font-mono">
+          <span className="text-[11px] text-slate-400">
             Token-aware recursive chunking with 200 character overlap
           </span>
           <button
@@ -96,6 +97,7 @@ export default function ChunkModal({ document, onClose }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

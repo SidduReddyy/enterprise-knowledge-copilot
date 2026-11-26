@@ -308,20 +308,20 @@ export default function ChatPage() {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col h-full bg-cyber-950 overflow-hidden relative">
         {/* Top Scope Pill Banner */}
-        <div className="h-11 px-6 border-b border-white/[0.06] bg-cyber-900/40 backdrop-blur-md flex items-center justify-between text-xs font-mono shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
-            <span className="text-slate-400 text-[11px]">Querying:</span>
-            <span className="text-cyan-300 font-semibold text-[11px]">
+        <div className="h-11 px-5 border-b border-white/[0.06] bg-cyber-900/40 backdrop-blur-md flex items-center justify-between text-xs font-mono shrink-0 gap-3 overflow-hidden">
+          <div className="flex items-center gap-2 truncate min-w-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981] shrink-0" />
+            <span className="text-slate-400 text-[11px] shrink-0">Querying:</span>
+            <span className="text-cyan-300 font-semibold text-[11px] truncate">
               {filterDocId 
                 ? workspaceDocs.find(d => d.id === filterDocId)?.filename || 'Filtered Document'
-                : `Entire "${activeWorkspace?.name}" Knowledge Base`}
+                : `"${activeWorkspace?.name}" Knowledge Base`}
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-[10px] text-slate-400">
-            <span className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-slate-300">
-              Model: gpt-4o-mini
+          <div className="flex items-center gap-2 text-[10px] text-slate-400 shrink-0">
+            <span className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-slate-300 hidden sm:inline">
+              gpt-4o-mini
             </span>
             <span className="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">
               pgvector 1536-d

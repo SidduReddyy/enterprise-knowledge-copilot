@@ -12,6 +12,8 @@ export default function CitationCard({ citation, index }) {
     matchBadgeColor = 'bg-amber-500/15 text-amber-300 border-amber-500/35';
   }
 
+  const documentName = citation.filename || citation.document_name || citation.title || 'Enterprise Policy Document';
+
   return (
     <div className="bg-cyber-900/70 border border-white/[0.08] hover:border-cyan-500/40 rounded-xl p-3 text-xs shadow-glass backdrop-blur-md transition-all duration-200 group">
       <div className="flex items-center justify-between gap-2">
@@ -20,8 +22,8 @@ export default function CitationCard({ citation, index }) {
             {index}
           </span>
           <FileText className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-          <span className="font-semibold text-slate-200 truncate group-hover:text-cyan-200 transition-colors" title={citation.filename}>
-            {citation.filename}
+          <span className="font-semibold text-slate-200 truncate group-hover:text-cyan-200 transition-colors" title={documentName}>
+            {documentName}
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -42,10 +44,11 @@ export default function CitationCard({ citation, index }) {
 
       {expanded && (
         <div className="mt-3 pt-2.5 border-t border-white/[0.06] animate-in fade-in duration-150">
-          <div className="bg-cyber-950/90 p-3 rounded-lg border border-white/[0.06] relative">
-            <span className="absolute top-2 right-2 text-[9px] font-mono text-slate-500 uppercase tracking-wider">
-              Exact Excerpt
-            </span>
+          <div className="bg-cyber-950/90 p-3 rounded-lg border border-white/[0.06] space-y-1.5">
+            <div className="flex items-center justify-between text-[9px] font-mono text-cyan-400">
+              <span className="font-semibold uppercase tracking-wider">Exact Source Excerpt</span>
+              <span className="text-slate-500">Page {citation.page || 1}</span>
+            </div>
             <p className="text-slate-300 leading-relaxed font-mono text-[11px] whitespace-pre-wrap selection:bg-cyan-500/30">
               "{citation.excerpt}"
             </p>

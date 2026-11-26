@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Plus, Layers, AlertCircle, Sparkles } from 'lucide-react';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { useToast } from '../context/ToastContext';
@@ -33,8 +34,8 @@ export default function CreateWorkspaceModal({ isOpen, onClose }) {
     }
   };
 
-  return (
-    <div className="fixed inset-0 bg-cyber-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 bg-cyber-950/80 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
       <div className="bg-cyber-900/95 rounded-2xl shadow-glass-lg w-full max-w-md overflow-hidden border border-white/[0.1] backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-200">
         <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
           <div className="flex items-center gap-3">
@@ -108,6 +109,7 @@ export default function CreateWorkspaceModal({ isOpen, onClose }) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
