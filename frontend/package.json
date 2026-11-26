@@ -1,5 +1,6 @@
 {
   "name": "enterprise-knowledge-copilot-frontend",
+  "author": "Siddu Reddy <siddureddy@gmail.com>",
   "private": true,
   "version": "1.0.0",
   "type": "module",

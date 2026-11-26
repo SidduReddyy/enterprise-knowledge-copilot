@@ -1,5 +1,6 @@
 # Enterprise Knowledge Copilot
 
+[![Author](https://img.shields.io/badge/Author-Siddu%20Reddy-00F2FE.svg?style=flat&logo=github)](mailto:siddureddy@gmail.com)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI%200.115+-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
 [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL%2016%20%2B%20pgvector-336791.svg?style=flat&logo=postgresql)](https://github.com/pgvector/pgvector)
 [![LangChain](https://img.shields.io/badge/Orchestration-LangChain%20%26%20LangGraph-1C3C3C.svg?style=flat)](https://langchain-ai.github.io/langgraph/)
@@ -8,7 +9,7 @@
 [![Tests](https://img.shields.io/badge/Tests-45%20Passed-success.svg?style=flat)]()
 [![Evaluation](https://img.shields.io/badge/RAGAS%20Faithfulness-93.0%25-brightgreen.svg?style=flat)]()
 
-**Enterprise Knowledge Copilot** is a production-grade, multi-tenant AI document intelligence platform built with **FastAPI**, **PostgreSQL + pgvector**, **LangChain**, **LangGraph**, and **React 18**. It empowers teams to upload enterprise documents (PDF, DOCX, TXT, MD) and query them through a stateful conversational AI copilot that delivers strictly grounded answers, verified inline citations, zero hallucinations, and cryptographic tenant isolation.
+**Enterprise Knowledge Copilot** is a production-grade, multi-tenant AI document intelligence platform engineered from the ground up by **Siddu Reddy**. Built with **FastAPI**, **PostgreSQL + pgvector**, **LangChain**, **LangGraph**, and **React 18**, it empowers enterprise teams to ingest proprietary documentation (PDF, DOCX, TXT, MD) and query them through a self-correcting agentic copilot delivering strictly grounded answers, verified inline citations, zero hallucinations, and cryptographic tenant isolation.
 
 ---
 
@@ -326,11 +327,14 @@ npm install
 npm run dev
 ```
 
-#### 3. Default Credentials
-The local database seeds an initial administrator:
-- **Email**: `admin@enterprise.ai`
-- **Password**: `AdminPass123!`
-- **Workspace**: `General Knowledge`
+#### 3. Default Admin Credentials
+The local database seeds Siddu Reddy as the primary administrator:
+- **Name**: `Siddu Reddy`
+- **Email**: `siddureddy@gmail.com`
+- **Password**: `siddu@143`
+- **Role**: `admin`
+- **Default Workspace**: `General Knowledge`
+*(Secondary fallback account: `admin@enterprise.ai` / `AdminPass123!`)*
 
 ---
 
@@ -383,3 +387,12 @@ For candidates presenting this project in an **LLM / Generative AI Engineer** in
 
 4. **Zero-Trust LLM Context Construction**:
    - Retrieved chunks are truncated and sanitized to prevent indirect prompt injection from untrusted documents.
+
+---
+
+## 👨‍💻 Author & Engineering Credits
+
+**Siddu Reddy** — Lead Generative AI & LLM Systems Architect
+- **Email**: [siddureddy@gmail.com](mailto:siddureddy@gmail.com)
+- **Role**: Full-Stack Architecture, LangGraph State Machine, Hybrid Search RRF Algorithm, and Frontend Implementation.
+- **Project**: Enterprise Knowledge Copilot (Proprietary Production Implementation).

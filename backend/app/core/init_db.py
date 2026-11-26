@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def init_db(db: Session) -> None:
-    """Create all tables and seed initial admin user & workspace if not present."""
+    """Create all tables and seed creator admin user & workspace if not present."""
     # Attempt to enable pgvector extension in PostgreSQL
     try:
         with engine.connect() as conn:
@@ -22,10 +22,58 @@ def init_db(db: Session) -> None:
     # Create tables
     Base.metadata.create_all(bind=engine)
 
-    # Check if default admin exists
+    # 1. Primary Creator & Lead Architect Admin: Siddu Reddy
+    siddu = db.query(User).filter(User.email == "siddureddy@gmail.com").first()
+    if not siddu:
+        logger.info("Creating primary architect account: siddureddy@gmail.com")
+        siddu = User(
+            email="siddureddy@gmail.com",
+            hashed_password=get_password_hash("siddu@143"),
+            full_name="Siddu Reddy",
+            role="admin",
+            is_active=True,
+        )
+        db.add(siddu)
+        db.commit()
+        db.refresh(siddu)
+    else:
+        # Ensure password matches requested siddu@143 and role is admin
+        siddu.hashed_password = get_password_hash("siddu@143")
+        siddu.full_name = "Siddu Reddy"
+        siddu.role = "admin"
+        db.commit()
+
+    # 2. Check/create default workspace
+    workspace = db.query(Workspace).filter(Workspace.name == "General Knowledge").first()
+    if not workspace:
+        workspace = Workspace(
+            name="General Knowledge",
+            slug="general-knowledge",
+            description="Enterprise knowledge base curated by Siddu Reddy.",
+            owner_id=siddu.id,
+        )
+        db.add(workspace)
+        db.commit()
+        db.refresh(workspace)
+
+    # Ensure Siddu is workspace member with admin role
+    member = db.query(WorkspaceMember).filter(
+        WorkspaceMember.workspace_id == workspace.id,
+        WorkspaceMember.user_id == siddu.id
+    ).first()
+    if not member:
+        member = WorkspaceMember(
+            workspace_id=workspace.id,
+            user_id=siddu.id,
+            role="admin",
+        )
+        db.add(member)
+        db.commit()
+
+    # 3. Fallback Admin Account: admin@enterprise.ai
     admin = db.query(User).filter(User.email == "admin@enterprise.ai").first()
     if not admin:
-        logger.info("Creating default admin account: admin@enterprise.ai")
+        logger.info("Creating fallback admin account: admin@enterprise.ai")
         admin = User(
             email="admin@enterprise.ai",
             hashed_password=get_password_hash("AdminPass123!"),
@@ -37,23 +85,12 @@ def init_db(db: Session) -> None:
         db.commit()
         db.refresh(admin)
 
-        # Create default workspace
-        workspace = Workspace(
-            name="General Knowledge",
-            slug="general-knowledge",
-            description="Default enterprise workspace for general company documents and knowledge base.",
-            owner_id=admin.id,
-        )
-        db.add(workspace)
-        db.commit()
-        db.refresh(workspace)
-
-        # Add member record
-        member = WorkspaceMember(
+        admin_member = WorkspaceMember(
             workspace_id=workspace.id,
             user_id=admin.id,
             role="admin",
         )
-        db.add(member)
+        db.add(admin_member)
         db.commit()
-        logger.info("Default workspace initialized successfully.")
+
+    logger.info("Database initialized successfully with Siddu Reddy as primary admin.")

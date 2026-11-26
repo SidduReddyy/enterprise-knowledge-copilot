@@ -12,7 +12,8 @@ import {
   Layers, 
   Database, 
   CheckCircle2,
-  Zap
+  Zap,
+  UserCheck
 } from 'lucide-react';
 
 export default function LoginPage() {
@@ -38,8 +39,8 @@ export default function LoginPage() {
   };
 
   const handleFillDemo = () => {
-    setEmail('admin@enterprise.ai');
-    setPassword('AdminPass123!');
+    setEmail('siddureddy@gmail.com');
+    setPassword('siddu@143');
   };
 
   return (
@@ -65,7 +66,7 @@ export default function LoginPage() {
               <h2 className="text-xl font-extrabold text-white tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-cyan-300">
                 Enterprise Copilot
               </h2>
-              <p className="text-[11px] font-mono text-cyan-400">Autonomous Document Intelligence</p>
+              <p className="text-[11px] font-mono text-cyan-400">Autonomous Document Intelligence Platform</p>
             </div>
           </div>
 
@@ -81,7 +82,7 @@ export default function LoginPage() {
             </h1>
 
             <p className="text-slate-400 text-sm font-mono leading-relaxed">
-              Query multi-format corporate documentation with cryptographic workspace isolation, dense-sparse reciprocal rank fusion, and verified inline citations.
+              Designed and built by <strong className="text-white">Siddu Reddy</strong>. Query corporate documentation with cryptographic workspace isolation, dense-sparse reciprocal rank fusion, and verified inline citations.
             </p>
 
             {/* Feature Pills */}
@@ -120,9 +121,12 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Footer Metadata */}
+          {/* Footer Author & Engineering Tag */}
           <div className="flex items-center justify-between text-xs font-mono text-slate-500 border-t border-white/[0.06] pt-6">
-            <span>Enterprise Knowledge Copilot v2.0</span>
+            <div>
+              <span className="text-slate-200 font-semibold block">Engineered by Siddu Reddy</span>
+              <span className="text-[11px] text-cyan-400">Lead AI & LLM Systems Architect</span>
+            </div>
             <span className="flex items-center gap-1.5 text-emerald-400">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> All Systems Operational
             </span>
@@ -164,7 +168,7 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@enterprise.ai"
+                    placeholder="siddureddy@gmail.com"
                     className="w-full pl-10 pr-3.5 py-2.5 bg-cyber-950 border border-white/10 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 focus:ring-1 focus:ring-cyan-500/40 font-mono transition-colors shadow-inner"
                   />
                 </div>
@@ -202,11 +206,15 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={handleFillDemo}
-                className="w-full py-2 px-3 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-[0_0_12px_rgba(6,182,212,0.15)]"
+                className="w-full py-2.5 px-3 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-[0_0_12px_rgba(6,182,212,0.15)] group"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Fill Default Admin Credentials</span>
+                <UserCheck className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
+                <span>Fill Siddu Reddy's Admin Credentials</span>
               </button>
+
+              <div className="text-[10px] font-mono text-slate-400 bg-white/[0.02] p-2 rounded-lg border border-white/[0.06]">
+                Default Account: <span className="text-cyan-300 font-semibold">siddureddy@gmail.com</span> &bull; Password: <span className="text-cyan-300 font-semibold">siddu@143</span>
+              </div>
 
               <p className="text-[11px] font-mono text-slate-400">
                 Don't have an account yet?{' '}

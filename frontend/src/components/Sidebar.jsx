@@ -9,7 +9,8 @@ import {
   ChevronRight,
   Cpu,
   Layers,
-  Activity
+  Activity,
+  UserCheck
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -129,6 +130,14 @@ export default function Sidebar() {
             <span>Orchestration</span>
             <span className="text-violet-400 font-semibold">LangGraph State</span>
           </div>
+        </div>
+
+        <div className="mt-2.5 pt-2 border-t border-white/[0.07] flex items-center justify-between text-[10px] font-mono">
+          <span className="text-slate-400">Architect</span>
+          <span className="text-cyan-300 font-semibold flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+            Siddu Reddy
+          </span>
         </div>
       </div>
     </aside>

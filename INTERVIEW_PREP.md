@@ -1,7 +1,9 @@
 # Enterprise Knowledge Copilot
-## LLM & Generative AI Engineer Technical Interview Guide & Live Demo Checklist
+## LLM & Generative AI Engineer Technical Interview Guide & Live Demo Script
+**Author & Candidate**: **Siddu Reddy** (`siddureddy@gmail.com`)  
+**Target Roles**: Senior LLM Engineer / Generative AI Engineer / AI Systems Architect
 
-This document is engineered to prepare candidates for **Senior LLM Engineer**, **Generative AI Engineer**, and **AI System Architect** technical interviews. It provides a structured live demonstration script, architectural defense strategies, quantitative metric justifications, and failure mode mitigations.
+This document is engineered to prepare **Siddu Reddy** for demonstrating, explaining, and defending the **Enterprise Knowledge Copilot** in technical interviews. It provides a structured live demonstration script, architectural defense strategies, quantitative metric justifications, and failure mode mitigations.
 
 ---
 
