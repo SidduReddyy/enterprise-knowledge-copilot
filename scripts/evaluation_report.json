@@ -1,0 +1,19 @@
+{
+  "ragas_evaluation": {
+    "mode": "deterministic_harness",
+    "metrics": {
+      "faithfulness": 0.967,
+      "answer_relevancy": 0.575,
+      "context_precision": 0.85,
+      "context_recall": 0.85
+    },
+    "sample_count": 4
+  },
+  "sample_size": 4,
+  "target_thresholds": {
+    "faithfulness": ">= 0.85",
+    "answer_relevancy": ">= 0.80",
+    "context_precision": ">= 0.80",
+    "context_recall": ">= 0.85"
+  }
+}
