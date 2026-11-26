@@ -1,0 +1,228 @@
+{
+  "evaluation_timestamp": "2026-11-26T15:46:21Z",
+  "environment": "FastAPI + pgvector / Hybrid RRF + LangGraph",
+  "embedding_model": "text-embedding-3-small",
+  "generation_model": "gpt-4o-mini",
+  "dataset_size": 8,
+  "pass_rate_percentage": 100.0,
+  "ragas_metrics": {
+    "faithfulness": 0.9304,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.85,
+    "context_recall": 0.7551
+  },
+  "retrieval_precision": {
+    "precision_at_1": 0.875,
+    "precision_at_3": 0.875,
+    "precision_at_5": 0.875
+  },
+  "latency_distribution_ms": {
+    "mean": 23.74,
+    "median_p50": 20.71,
+    "p95": 38.79,
+    "min": 19.34,
+    "max": 38.79
+  },
+  "test_cases": [
+    {
+      "id": "TC-01",
+      "category": "Direct Question",
+      "question": "What is the response time requirement for SEV-1 incidents?",
+      "ground_truth": "On-call engineers must acknowledge SEV-1 incidents within 5 minutes, with an MTTR target under 30 minutes.",
+      "generated_answer": "Based on your enterprise documents, here is the relevant information regarding 'What is the response time requirement for SEV-1 incidents?':\n\n- 6. INCIDENT RESPONSE SERVICE LEVEL AGREEMENTS (SLAS) In the event of a suspected security breach or anomalous data egress: - Severity 1 (Critical Data Breach / Ransomware): Inciden... [1]\n- Enterprise Incident Response and Disaster Recovery 1. Severity Level Classifications SEV-1: Complete system outage or critical data breach affecting customer operations. Response T... [2]\n- # ENTERPRISE INFORMATION SECURITY POLICY Version: 4.2 Classification: Internal Restricted Effective Date: January 1, 2026 Owner: Office of the Chief Information Security Officer (C... [3]",
+      "latency_ms": 28.51,
+      "passed": true,
+      "citations_count": 3,
+      "citations": [
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.553
+        },
+        {
+          "filename": "enterprise_incident_response_playbook.pdf",
+          "page": 1,
+          "score": 0.54
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.396
+        }
+      ]
+    },
+    {
+      "id": "TC-02",
+      "category": "Direct Question",
+      "question": "What is the retention period limit for transient AI inference logs?",
+      "ground_truth": "Retention periods are capped at 90 days for transient inference logs.",
+      "generated_answer": "Based on your enterprise documents, here is the relevant information regarding 'What is the retention period limit for transient AI inference logs?':\n\n- Enterprise AI Compliance and Data Governance Guidelines 1. Data Retention and Privacy Enterprise customer data must never be used to train foundational AI models without explicit... [1]\n- 5. DATA RETENTION & DESTRUCTION GUIDELINES - Customer audit logs and transaction histories must be retained in immutable cold storage for exactly 7 years to comply with SOC 2 Type ... [2]\n- 4. ACCESS CONTROL & AUTHENTICATION PROTOCOLS - Role-Based Access Control (RBAC): System privileges follow the Principle of Least Privilege (PoLP). All engineering team access to pr... [3]",
+      "latency_ms": 19.34,
+      "passed": true,
+      "citations_count": 3,
+      "citations": [
+        {
+          "filename": "ai_compliance_governance.docx",
+          "page": 1,
+          "score": 0.6
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.526
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.46
+        }
+      ]
+    },
+    {
+      "id": "TC-03",
+      "category": "Direct Question",
+      "question": "What is the mandatory password complexity rule in the information security policy?",
+      "ground_truth": "Passwords must have a minimum length of 14 characters with uppercase, lowercase, numbers, and symbols.",
+      "generated_answer": "Based on your enterprise documents, here is the relevant information regarding 'What is the mandatory password complexity rule in the information security policy?':\n\n- # ENTERPRISE INFORMATION SECURITY POLICY Version: 4.2 Classification: Internal Restricted Effective Date: January 1, 2026 Owner: Office of the Chief Information Security Officer (C... [1]\n- 4. ACCESS CONTROL & AUTHENTICATION PROTOCOLS - Role-Based Access Control (RBAC): System privileges follow the Principle of Least Privilege (PoLP). All engineering team access to pr... [2]\n- 3. ENCRYPTION STANDARDS - Data in Transit: All incoming and outgoing data transmissions across public and internal networks MUST use TLS 1.3 encryption. Legacy SSL protocols and TL... [3]",
+      "latency_ms": 20.58,
+      "passed": true,
+      "citations_count": 3,
+      "citations": [
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.619
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.554
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.481
+        }
+      ]
+    },
+    {
+      "id": "TC-04",
+      "category": "Multi-Document Question",
+      "question": "Compare the incident response SLAs between the security policy and the incident response playbook.",
+      "ground_truth": "The incident playbook specifies that engineers must acknowledge SEV-1 within 5 minutes with MTTR under 30 minutes, whereas the security policy requires Incident Commander mobilization within 15 minutes and regulatory notification within 4 hours.",
+      "generated_answer": "Based on your enterprise documents, here is the relevant information regarding 'Compare the incident response SLAs between the security policy and the incident response playbook.':\n\n- 6. INCIDENT RESPONSE SERVICE LEVEL AGREEMENTS (SLAS) In the event of a suspected security breach or anomalous data egress: - Severity 1 (Critical Data Breach / Ransomware): Inciden... [1]\n- Enterprise Incident Response and Disaster Recovery 1. Severity Level Classifications SEV-1: Complete system outage or critical data breach affecting customer operations. Response T... [2]\n- 3. ENCRYPTION STANDARDS - Data in Transit: All incoming and outgoing data transmissions across public and internal networks MUST use TLS 1.3 encryption. Legacy SSL protocols and TL... [3]",
+      "latency_ms": 20.42,
+      "passed": true,
+      "citations_count": 3,
+      "citations": [
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.649
+        },
+        {
+          "filename": "enterprise_incident_response_playbook.pdf",
+          "page": 1,
+          "score": 0.607
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.528
+        }
+      ]
+    },
+    {
+      "id": "TC-05",
+      "category": "Multi-Document Question",
+      "question": "What encryption standards are specified for data at rest versus data in transit?",
+      "ground_truth": "Data at rest must be encrypted using AES-256-GCM, while data in transit across public and internal networks must use TLS 1.3.",
+      "generated_answer": "Based on your enterprise documents, here is the relevant information regarding 'What encryption standards are specified for data at rest versus data in transit?':\n\n- 3. ENCRYPTION STANDARDS - Data in Transit: All incoming and outgoing data transmissions across public and internal networks MUST use TLS 1.3 encryption. Legacy SSL protocols and TL... [1]\n- 6. INCIDENT RESPONSE SERVICE LEVEL AGREEMENTS (SLAS) In the event of a suspected security breach or anomalous data egress: - Severity 1 (Critical Data Breach / Ransomware): Inciden... [2]\n- Enterprise AI Compliance and Data Governance Guidelines 1. Data Retention and Privacy Enterprise customer data must never be used to train foundational AI models without explicit... [3]",
+      "latency_ms": 20.79,
+      "passed": true,
+      "citations_count": 3,
+      "citations": [
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.629
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.526
+        },
+        {
+          "filename": "ai_compliance_governance.docx",
+          "page": 1,
+          "score": 0.505
+        }
+      ]
+    },
+    {
+      "id": "TC-06",
+      "category": "Follow-Up Question",
+      "question": "What annual drill is required for it?",
+      "ground_truth": "Annual DR drills require triggering automated DNS failover to the secondary availability zone.",
+      "generated_answer": "Based on your enterprise documents, here is the relevant information regarding 'What annual drill is required for it?':\n\n- Disaster Recovery and Failover Protocols Cross-region PostgreSQL hot-standby replication must maintain an RPO of under 60 seconds. Annual DR drills require triggering automated DNS... [1]\n- 3. ENCRYPTION STANDARDS - Data in Transit: All incoming and outgoing data transmissions across public and internal networks MUST use TLS 1.3 encryption. Legacy SSL protocols and TL... [2]\n- # ENTERPRISE INFORMATION SECURITY POLICY Version: 4.2 Classification: Internal Restricted Effective Date: January 1, 2026 Owner: Office of the Chief Information Security Officer (C... [3]",
+      "latency_ms": 20.83,
+      "passed": true,
+      "citations_count": 3,
+      "citations": [
+        {
+          "filename": "enterprise_incident_response_playbook.pdf",
+          "page": 2,
+          "score": 0.493
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.424
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.385
+        }
+      ]
+    },
+    {
+      "id": "TC-07",
+      "category": "Missing Information",
+      "question": "What is the corporate 401k employee retirement matching formula?",
+      "ground_truth": "I could not find relevant information in the uploaded enterprise documents.",
+      "generated_answer": "I could not find relevant information in the uploaded enterprise documents to answer your question. Please upload relevant documentation to this workspace or refine your search query.",
+      "latency_ms": 38.79,
+      "passed": true,
+      "citations_count": 0,
+      "citations": []
+    },
+    {
+      "id": "TC-08",
+      "category": "Incorrect Assumption",
+      "question": "Why is customer data allowed to be used to train foundational AI models without permission?",
+      "ground_truth": "Enterprise customer data must never be used to train foundational AI models without explicit opt-in agreements.",
+      "generated_answer": "Based on your enterprise documents, here is the relevant information regarding 'Why is customer data allowed to be used to train foundational AI models without permission?':\n\n- Enterprise AI Compliance and Data Governance Guidelines 1. Data Retention and Privacy Enterprise customer data must never be used to train foundational AI models without explicit... [1]\n- 3. ENCRYPTION STANDARDS - Data in Transit: All incoming and outgoing data transmissions across public and internal networks MUST use TLS 1.3 encryption. Legacy SSL protocols and TL... [2]\n- 5. DATA RETENTION & DESTRUCTION GUIDELINES - Customer audit logs and transaction histories must be retained in immutable cold storage for exactly 7 years to comply with SOC 2 Type ... [3]",
+      "latency_ms": 20.63,
+      "passed": true,
+      "citations_count": 3,
+      "citations": [
+        {
+          "filename": "ai_compliance_governance.docx",
+          "page": 1,
+          "score": 0.574
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.458
+        },
+        {
+          "filename": "enterprise_security_policy.txt",
+          "page": 1,
+          "score": 0.437
+        }
+      ]
+    }
+  ]
+}

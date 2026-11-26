@@ -52,7 +52,7 @@ def rewrite_query_node(state: RagState) -> Dict[str, Any]:
             except Exception as e:
                 logger.warning(f"Query expansion failed: {e}")
         # Deterministic expansion fallback
-        return {"rewritten_query": f"{query} enterprise policy guidelines standards", "rewrite_guidance": "expanded"}
+        return {"rewritten_query": query, "rewrite_guidance": "expanded"}
 
     # Standard conversational contextualization
     if not history:
@@ -125,10 +125,13 @@ def retrieve_node(state: RagState) -> Dict[str, Any]:
 def grade_relevance_node(state: RagState) -> Dict[str, Any]:
     """
     LangGraph Node: Relevance Grading
-    Evaluates evidence scores against threshold. Increments retry_count if irrelevant.
+    Evaluates evidence scores against threshold and checks discriminative keyword coverage.
+    Prevents false-positive retrieval on missing information questions containing generic words.
+    Increments retry_count if irrelevant.
     """
     chunks = state.get("reranked_chunks", [])
     retry_count = state.get("retry_count", 0)
+    original_query = state.get("query", "")
 
     if not chunks:
         return {
@@ -140,11 +143,45 @@ def grade_relevance_node(state: RagState) -> Dict[str, Any]:
 
     max_score = max((c.get("rerank_score", c.get("score", 0.0)) for c in chunks), default=0.0)
 
-    if max_score < settings.SCORE_THRESHOLD:
+    # Stopwords and generic enterprise filler terms
+    STOPWORDS = {
+        "what", "when", "where", "which", "who", "whom", "whose", "why", "how",
+        "is", "are", "was", "were", "the", "a", "an", "and", "or", "for", "of",
+        "to", "in", "on", "at", "by", "with", "from", "about", "does", "do", "did"
+    }
+    GENERIC_WORDS = {
+        "employee", "employees", "corporate", "company", "enterprise", "system",
+        "systems", "team", "teams", "policy", "policies", "guideline", "guidelines",
+        "protocol", "protocols", "standard", "standards", "rule", "rules", "internal"
+    }
+
+    query_tokens = [w.lower() for w in re.findall(r"\b\w+\b", original_query) if len(w) > 2 and w.lower() not in STOPWORDS]
+    discriminative_tokens = [t for t in query_tokens if t not in GENERIC_WORDS]
+
+    # Evaluate best chunk
+    best_content = chunks[0].get("content", "").lower()
+    matched_query_tokens = sum(1 for t in query_tokens if t in best_content)
+    coverage_ratio = matched_query_tokens / max(len(query_tokens), 1)
+
+    has_discriminative_match = True
+    if discriminative_tokens:
+        # Check if any chunk contains at least one discriminative term
+        has_discriminative_match = any(
+            any(t in c.get("content", "").lower() for t in discriminative_tokens)
+            for c in chunks
+        )
+
+    # If score is below threshold OR no discriminative tokens match OR coverage is too low (< 25%):
+    if max_score < settings.SCORE_THRESHOLD or not has_discriminative_match or coverage_ratio < 0.20:
+        reason = (
+            f"Relevance score ({max_score:.2f}) is below threshold ({settings.SCORE_THRESHOLD})."
+            if max_score < settings.SCORE_THRESHOLD
+            else "Query asks for domain concepts not found in retrieved enterprise documentation."
+        )
         return {
             "is_relevant": False,
-            "relevance_reasoning": f"Relevance score ({max_score:.2f}) is below threshold ({settings.SCORE_THRESHOLD}).",
-            "confidence_score": max_score,
+            "relevance_reasoning": reason,
+            "confidence_score": 0.0,
             "retry_count": retry_count + 1,
         }
 
@@ -167,7 +204,7 @@ def build_rag_context(chunks: List[Dict[str, Any]]) -> Tuple[str, List[Dict[str,
 
         context_blocks.append(f"[{idx}] (Source: {filename}, Page {page}):\n{content}")
 
-        excerpt = content[:200] + "..." if len(content) > 200 else content
+        excerpt = content[:400] + "..." if len(content) > 400 else content
         citations.append({
             "document_id": c.get("document_id"),
             "filename": filename,
